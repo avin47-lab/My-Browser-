@@ -1,1 +1,40 @@
+ name: Build APK and AAB
+on:
+  push: { branches: [main, master] }
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.7 }
 
+      - name: Create signing key
+        run: |
+          keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/my-browser.jks" -alias mybrowser \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass mybrowser123 -keypass mybrowser123 -dname "CN=My Browser, O=College Project, C=IN"
+
+      - name: Build signed release APK and AAB
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/my-browser.jks
+          KEYSTORE_PASSWORD: mybrowser123
+          KEY_ALIAS: mybrowser
+          KEY_PASSWORD: mybrowser123
+        run: gradle assembleRelease bundleRelease
+
+      - name: Collect files
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/release/app-release.apk out/My-Browser.apk
+          cp app/build/outputs/bundle/release/app-release.aab out/My-Browser.aab
+          cp my-browser.jks out/my-browser-KEEP-THIS-KEY.jks
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: My-Browser-Android
+          path: out/*
