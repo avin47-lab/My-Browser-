@@ -1,0 +1,17 @@
+GET THE APK AND AAB WITHOUT INSTALLING ANYTHING (free, ~10 minutes)
+
+1. Create a free account at https://github.com and click "New repository" (name: my-browser-android, Public or Private).
+2. On the new repo page click "uploading an existing file" and drag in ALL the files/folders from this project
+   (unzip first). Make sure the hidden folder ".github" is included.
+   If your computer hides it: instead click "Add file > Create new file", type  .github/workflows/build.yml
+   as the name, paste the contents of that file from this project, and commit.
+3. Open the "Actions" tab. Click "Build APK and AAB" > "Run workflow". Wait ~5 minutes for the green tick.
+4. Open the finished run, scroll to "Artifacts", download "My-Browser-Android".
+   Unzip it to get:  My-Browser.apk   (install on a phone)
+                     My-Browser.aab   (upload to Google Play Console)
+                     my-browser-KEEP-THIS-KEY.jks  (the signing key - keep it safe, needed for future updates)
+
+Install the APK: copy it to the phone, open it, allow "Install unknown apps" when asked.
+
+ALTERNATIVE (Android Studio): open this folder, then Build > Generate Signed App Bundle / APK,
+choose APK or Android App Bundle, create a new key store, finish.

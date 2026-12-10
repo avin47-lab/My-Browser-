@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">My Browser</string>
+    <string name="url_hint">Search or enter address</string>
+    <string name="shields">Shields</string>
+    <string name="bookmark">Bookmark</string>
+    <string name="reload">Reload</string>
+    <string name="back">Back</string>
+    <string name="forward">Forward</string>
+    <string name="home">New tab page</string>
+    <string name="tabs">Tabs</string>
+    <string name="menu">Menu</string>
+    <string name="close">Close</string>
+    <string name="find_hint">Find in page</string>
+</resources>

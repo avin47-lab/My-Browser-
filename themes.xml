@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MyBrowser" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:statusBarColor">@color/chrome</item>
+        <item name="android:navigationBarColor">@color/chrome</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="colorPrimary">@color/toolbar</item>
+        <item name="alertDialogTheme">@style/Theme.MyBrowser.Dialog</item>
+    </style>
+    <style name="Theme.MyBrowser.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/accent</item>
+    </style>
+</resources>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { color: #f1f1f5; font: 15px system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 12vh 18px 30px; gap: 22px;
+    background: radial-gradient(700px 400px at 10% -5%, rgba(251,84,43,.25), transparent 60%),
+                radial-gradient(700px 400px at 100% 105%, rgba(107,79,187,.38), transparent 60%), #1b1c25; }
+  body.private { background: radial-gradient(700px 400px at 50% -5%, rgba(166,123,255,.3), transparent 60%), #1d1233; }
+  .clock { font-size: 64px; font-weight: 200; line-height: 1; }
+  .date { color: #9b9db0; margin-top: -10px; }
+  .stats { display: flex; gap: 10px; }
+  .stat { padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); text-align: center; min-width: 96px; }
+  .stat .n { font-size: 22px; font-weight: 300; color: #fb542b; }
+  .stat .l { font-size: 11px; color: #9b9db0; margin-top: 2px; }
+  form { width: 100%; max-width: 560px; display: flex; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 28px; padding: 4px 4px 4px 20px; }
+  form input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #f1f1f5; font-size: 16px; padding: 12px 0; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 420px; }
+  .tile { text-align: center; text-decoration: none; color: #f1f1f5; font-size: 11px; }
+  .ico { width: 52px; height: 52px; margin: 0 auto 6px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; color: #fff; }
+  .tile span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note { max-width: 420px; text-align: center; color: #b5a5d9; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="clock" id="clock"></div>
+<div class="date" id="date"></div>
+<div class="stats" id="stats"></div>
+<form id="f"><input id="q" placeholder="Search" autocomplete="off"></form>
+<div class="tiles" id="tiles"></div>
+<div class="note" id="note"></div>
+<script>
+  const P = new URLSearchParams(location.search);
+  const priv = P.get('private') === '1';
+  const blocked = parseInt(P.get('blocked') || '0', 10);
+  const engineName = P.get('engine') || 'DuckDuckGo';
+  const engineUrl = P.get('url') || 'https://duckduckgo.com/?q=';
+  if (priv) document.body.classList.add('private');
+  document.getElementById('q').placeholder = 'Search ' + engineName;
+
+  const tick = () => {
+    const d = new Date();
+    document.getElementById('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  };
+  tick(); setInterval(tick, 5000);
+
+  const bytes = (b) => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.round(b / 1e3) + ' KB';
+  const secs = (s) => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : Math.round(s) + ' sec';
+
+  if (!priv) {
+    [[blocked.toLocaleString(), 'Trackers & ads blocked'], ['≈ ' + bytes(blocked * 40e3), 'Bandwidth saved'], ['≈ ' + secs(blocked * 0.05), 'Time saved']]
+      .forEach(([n, l]) => {
+        const s = document.createElement('div'); s.className = 'stat';
+        s.innerHTML = '<div class="n"></div><div class="l"></div>';
+        s.children[0].textContent = n; s.children[1].textContent = l;
+        document.getElementById('stats').append(s);
+      });
+    ['wikipedia.org', 'github.com', 'youtube.com', 'reddit.com', 'stackoverflow.com', 'news.ycombinator.com', 'bbc.com', 'who.int'].forEach((h) => {
+      let c = 0; for (const ch of h) c = (c * 31 + ch.charCodeAt(0)) % 360;
+      const a = document.createElement('a'); a.className = 'tile'; a.href = 'https://' + h;
+      a.innerHTML = '<div class="ico"></div><span></span>';
+      a.children[0].textContent = h[0].toUpperCase(); a.children[0].style.background = 'hsl(' + c + ' 55% 45%)';
+      a.children[1].textContent = h;
+      document.getElementById('tiles').append(a);
+    });
+  } else {
+    document.getElementById('note').textContent = 'Private tab. My Browser won’t save your history from this tab. Closing the last private tab also clears cookies and site data.';
+  }
+
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = document.getElementById('q').value.trim();
+    if (!q) return;
+    if (/^https?:\/\//i.test(q)) location.href = q;
+    else if (!/\s/.test(q) && /^[^\s/]+\.[a-z]{2,}([:/?#].*)?$/i.test(q)) location.href = 'https://' + q;
+    else location.href = engineUrl + encodeURIComponent(q);
+  });
+</script>
+</body>
+</html>
